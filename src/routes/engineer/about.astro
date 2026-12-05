@@ -1,0 +1,41 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+
+const about = await getEntry('pages', 'about');
+const { Content } = about ? await render(about) : { Content: null };
+---
+<Base title="About" description={site.descriptions.about}>
+  <article class="prose">
+    <h1>About</h1>
+    {Content && <Content />}
+    {site.experience.length > 0 && <h2>Experience</h2>}
+    {site.experience.map((e) => (
+      <>
+        <h3>{e.title}, {e.org}</h3>
+        <p class="meta">{e.period}</p>
+        <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>
+      </>
+    ))}
+    {site.skills.length > 0 && <h2>Skills</h2>}
+    {site.skills.map((s) => (
+      <>
+        <h3>{s.group}</h3>
+        <p>{s.items.join(', ')}</p>
+      </>
+    ))}
+    {site.education.length > 0 && (
+      <>
+        <h2>Education</h2>
+        <ul>{site.education.map((e) => <li>{e}</li>)}</ul>
+      </>
+    )}
+    {site.certifications.length > 0 && (
+      <>
+        <h2>Certifications</h2>
+        <ul>{site.certifications.map((c) => <li>{c}</li>)}</ul>
+      </>
+    )}
+  </article>
+</Base>

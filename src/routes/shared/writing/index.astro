@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { preset, site } from '../../../lib/site';
+import { allPosts } from '../../../lib/posts';
+import Subscribe from '../../../components/Subscribe.astro';
+
+const posts = await allPosts();
+---
+<Base title={preset.writingLabel} description={site.descriptions.writing} noindex={posts.length === 0}>
+  <div class="prose">
+    <h1>{preset.writingLabel}</h1>
+    {posts.length === 0 && <p>First posts coming soon</p>}
+    <ul class="list">
+      {posts.map((p) => (
+        <li>
+          <h2>{p.external ? <a href={p.href} target="_blank" rel="noopener">{p.title} <span class="meta">on Medium ↗</span></a> : <a href={p.href}>{p.title}</a>}</h2>
+          <p>{p.summary}</p>
+        </li>
+      ))}
+    </ul>
+    <Subscribe />
+  </div>
+</Base>

@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+---
+<Base title="Talks" description={site.descriptions.talks}>
+  <article class="prose">
+    <h1>Talks and videos</h1>
+    {site.talks.length === 0 && <p>No talks yet.</p>}
+    <ul class="eng-list">
+      {site.talks.map((t) => (
+        <li>
+          <h3>{t.title}</h3>
+          <p class="meta">{[t.event, t.place, t.date].filter(Boolean).join(', ')}</p>
+          {(t.video || t.slides) && (
+            <p class="eng-links">
+              {t.video && <a href={t.video} target="_blank" rel="noopener">Watch</a>}
+              {t.slides && <a href={t.slides} target="_blank" rel="noopener">Slides</a>}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </article>
+</Base>

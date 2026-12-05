@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import { existsSync } from 'node:fs';
+import { site, siteDir } from '../../lib/site';
+
+const pdfName = `${site.name.replaceAll(' ', '_')}_Resume.pdf`;
+const pdfPath = `/resume/${pdfName}`;
+const hasPdf = existsSync(`${siteDir}/${pdfName}`);
+const github = site.links.find((l) => l.label === 'GitHub');
+---
+<Base title="Resume" description={site.descriptions.resume ?? site.summary}>
+  <article class="prose">
+    <div class="resume-top">
+      <p class="label">Resume{site.resumeUpdated && ` · Last updated ${site.resumeUpdated}`}</p>
+      {hasPdf && <a class="btn btn-primary" href={pdfPath} download>Download PDF</a>}
+    </div>
+    <h1>{site.name}</h1>
+    <p class="summary">{site.summary}</p>
+    <ul class="meta-chips">
+      <li>{site.location}</li>
+      {site.links.map((l) => <li><a href={l.href} rel="me noopener" target={l.newTab ? '_blank' : undefined}>{l.label}</a></li>)}
+    </ul>
+
+    <h2>Experience</h2>
+    <ol class="roles">
+      {site.experience.map((job) => (
+        <li>
+          <h3>{job.title}, {job.org}</h3>
+          <p class="meta">{job.period}</p>
+          <ul>{job.bullets.map((b) => <li>{b}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+
+    {site.sideProjects.length > 0 && (
+      <>
+        <h2>Side project</h2>
+        <ul>{site.sideProjects.map((p) => <li>{p}</li>)}</ul>
+      </>
+    )}
+
+    {site.openSourceResume.length > 0 && (
+      <>
+        <h2>Open source and prototypes</h2>
+        <ul>
+          {site.openSourceResume.map((o) => <li>{o}</li>)}
+          {github && <li><a class="raw" href={github.href} target="_blank" rel="noopener">{github.href.replace('https://', '')}</a></li>}
+        </ul>
+      </>
+    )}
+
+    <h2>Education</h2>
+    <ul>{site.education.map((e) => <li>{e}</li>)}</ul>
+    <h2>Certifications</h2>
+    <ul>{site.certifications.map((c) => <li>{c}</li>)}</ul>
+    <h2>Languages</h2>
+    <ul>{site.languages.map((l) => <li>{l}</li>)}</ul>
+  </article>
+</Base>

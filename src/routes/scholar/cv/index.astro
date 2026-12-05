@@ -1,0 +1,54 @@
+---
+import { existsSync } from 'node:fs';
+import Base from '../../../layouts/Base.astro';
+import Citation from '../../../components/Citation.astro';
+import { site, siteDir, fullName } from '../../../lib/site';
+
+const pdfName = `${site.name.replaceAll(' ', '_')}_CV.pdf`;
+const hasPdf = existsSync(`${siteDir}/${pdfName}`);
+---
+<Base title="CV" description={site.descriptions.cv}>
+  <article class="prose sch-page sch-cv">
+    <div class="resume-top">
+      <p class="label">Curriculum vitae</p>
+      {hasPdf && <a class="btn btn-primary" href={`/cv/${pdfName}`} download>Download PDF</a>}
+    </div>
+    <h1>{fullName}</h1>
+    <p class="summary">{site.roleLine}</p>
+    <ul class="meta-chips">
+      <li>{site.location}</li>
+      {site.links.map((l) => <li><a class="raw" href={l.href} rel="me noopener">{l.href.replace(/^(mailto:|https:\/\/(www\.)?)/, '').replace(/\/$/, '')}</a></li>)}
+    </ul>
+
+    <h2>Appointments</h2>
+    <ul class="sch-list">
+      {site.appointments.map((a) => <li><span class="sch-item-title">{a.title}</span><span class="sch-muted">{a.org}, {a.period}</span></li>)}
+    </ul>
+
+    <h2>Education</h2>
+    <ul>{site.education.map((e) => <li>{e}</li>)}</ul>
+    {site.thesis && <p class="sch-muted">Thesis: {site.thesis.title}. Supervisor: {site.thesis.supervisor}</p>}
+
+    <h2>Publications</h2>
+    {site.publications.map((pub) => <Citation pub={pub} />)}
+
+    <h2>Conference presentations</h2>
+    <ul class="sch-list">
+      {site.talks.map((t) => <li><span class="sch-item-title">“{t.title}”</span><span class="sch-muted">{t.event}. {t.place}, {t.date}</span></li>)}
+    </ul>
+
+    <h2>Honours and fellowships</h2>
+    <ul class="sch-list">
+      {site.honours.map((h) => <li><span class="sch-item-title">{h.title}</span><span class="sch-muted">{h.detail}</span></li>)}
+    </ul>
+
+    <h2>Editorial work and memberships</h2>
+    <ul>{site.memberships.map((m) => <li>{m}</li>)}</ul>
+
+    <h2>Research interests</h2>
+    <p>{site.researchInterests.join(', ')}</p>
+
+    <h2>Teaching interests</h2>
+    <p>{site.teachingInterests.join(', ')}</p>
+  </article>
+</Base>

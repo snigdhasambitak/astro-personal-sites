@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import { site, photo, initials, preset } from '../lib/site';
+import { projects, contributions } from '../lib/projects';
+import { allPosts } from '../lib/posts';
+import Subscribe from './Subscribe.astro';
+
+const posts = await allPosts();
+const projectList = await projects();
+const prs = await contributions();
+const firstName = site.name.split(' ')[0];
+const profileLinks = site.links.filter((l) => l.label === 'LinkedIn' || l.label === 'GitHub');
+const date = (d: Date) => d.toLocaleDateString('en-GB', { year: 'numeric', month: 'short' });
+---
+<div class="eng-home">
+  <section class="eng-hero">
+    <div>
+      <p class="eng-kicker">{site.jobTitle} · {site.location}</p>
+      <h1>Hi, I am <span>{firstName}</span>.</h1>
+      <p class="eng-headline">{site.roleLine}.</p>
+      {site.bio.map((p) => <p>{p}</p>)}
+      <p class="eng-links">
+        {profileLinks.map((l) => <a href={l.href} target="_blank" rel="me noopener">{l.label} <span aria-hidden="true">↗</span></a>)}
+        {posts.length > 0 && <a href="/rss.xml">RSS</a>}
+      </p>
+    </div>
+    {photo ? (
+      <Image class="eng-avatar" src={photo} alt={`Portrait of ${site.name}`} widths={[240, 480]} sizes="240px" loading="eager" />
+    ) : (
+      <span class="eng-avatar eng-initials" aria-hidden="true">{initials}</span>
+    )}
+  </section>
+
+  {site.featured.length > 0 && (
+    <section class="eng-section">
+      <h2>Start here</h2>
+      <ol class="eng-featured">
+        {site.featured.map((f) => (
+          <li>
+            <a href={f.href}>
+              <span class="eng-kind">{f.kind}</span>
+              <h3>{f.title}</h3>
+              <p>{f.line}</p>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <section class="eng-section">
+    <h2>Experience</h2>
+    <ol class="eng-timeline">
+      {site.experience.map((e) => (
+        <li>
+          <span class="eng-period">{e.period}</span>
+          <div>
+            <h3>{e.title}, {e.org}</h3>
+            <p>{e.line ?? e.bullets[0]}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <a class="eng-more" href="/about/">Full experience <span aria-hidden="true">→</span></a>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="eng-section">
+      <h2>Writing</h2>
+      <ul class="eng-posts">
+        {posts.slice(0, 5).map((p) => (
+          <li>
+            <a href={p.href} {...(p.external && { target: '_blank', rel: 'noopener' })}>{p.title}{p.external && <span class="eng-tag"> Medium ↗</span>}</a>
+            <time datetime={p.date.toISOString()}>{date(p.date)}</time>
+          </li>
+        ))}
+      </ul>
+      <a class="eng-more" href={preset.writingPath}>All posts <span aria-hidden="true">→</span></a>
+      <Subscribe />
+    </section>
+  )}
+
+  {site.talks.length > 0 && (
+    <section class="eng-section">
+      <h2>Talks and videos</h2>
+      <ul class="eng-posts">
+        {site.talks.slice(0, 3).map((t) => (
+          <li>
+            {t.video ? <a href={t.video} target="_blank" rel="noopener">{t.title}</a> : <span>{t.title}</span>}
+            <time>{[t.event, t.date].filter(Boolean).join(', ')}</time>
+          </li>
+        ))}
+      </ul>
+      <a class="eng-more" href="/talks/">All talks <span aria-hidden="true">→</span></a>
+    </section>
+  )}
+
+  <section class="eng-section">
+    <h2>Projects</h2>
+    <ul class="eng-cards">
+      {projectList.slice(0, 4).map((o) => (
+        <li>
+          <h3><a href={o.href} target="_blank" rel="noopener">{o.name}</a></h3>
+          <p>{o.line}</p>
+        </li>
+      ))}
+    </ul>
+    <a class="eng-more" href="/projects/">All projects <span aria-hidden="true">→</span></a>
+  </section>
+
+  {prs.length > 0 && (
+    <section class="eng-section">
+      <h2>Open source contributions</h2>
+      <ul class="eng-posts">
+        {prs.slice(0, 5).map((c) => (
+          <li>
+            <a href={c.href} target="_blank" rel="noopener">{c.title}</a>
+            <span class="eng-tag">{c.repo.split('/')[1]} · {c.status === 'open' ? 'In review' : 'Merged'}</span>
+          </li>
+        ))}
+      </ul>
+      <a class="eng-more" href="/open-source/">All {prs.length} contributions <span aria-hidden="true">→</span></a>
+    </section>
+  )}
+</div>

@@ -1,0 +1,38 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PubCard from '../../../components/PubCard.astro';
+import { site } from '../../../lib/site';
+
+const kinds = ['Journal article', 'Book chapter'] as const;
+const headings = { 'Journal article': 'Journal articles', 'Book chapter': 'Book chapters' };
+---
+<Base title="Research" description={site.descriptions.research}>
+  <article class="page-wide sch-page">
+    <p class="label">Research</p>
+    <h1>Publications and research</h1>
+
+    {site.thesis && (
+      <section class="sch-thesis">
+        <h2>Doctoral thesis</h2>
+        <p class="sch-thesis-title">{site.thesis.title}</p>
+        <p class="sch-muted">{site.thesis.institution}, {site.thesis.year}. Supervised by {site.thesis.supervisor}</p>
+      </section>
+    )}
+
+    {kinds.map((kind) => {
+      const items = site.publications.filter((p) => p.kind === kind);
+      return items.length > 0 && (
+        <section>
+          <h2>{headings[kind]}</h2>
+          <div class="pub-grid">{items.map((pub) => <PubCard pub={pub} />)}</div>
+        </section>
+      );
+    })}
+
+    <h2>Research interests</h2>
+    <p>{site.researchInterests.join(', ')}</p>
+
+    <h2>Teaching interests</h2>
+    <p>{site.teachingInterests.join(', ')}</p>
+  </article>
+</Base>

@@ -1,0 +1,23 @@
+---
+import type { Site } from '../lib/site';
+
+interface Props {
+  pub: Site['publications'][number];
+}
+
+const { pub } = Astro.props;
+const q1 = pub.note?.includes('Q1');
+const scopus = pub.note?.toLowerCase().includes('scopus');
+---
+<article class="pub-card">
+  <p class="pub-badges">
+    <span class="badge-kind">{pub.kind}</span>
+    {q1 && <span class="badge-q1">Q1</span>}
+    {scopus && <span class="badge-soft">Scopus</span>}
+    <span class="pub-year">{pub.year}</span>
+  </p>
+  <h3>{pub.title}</h3>
+  <p class="pub-venue"><cite>{pub.venue}</cite></p>
+  <p class="sch-muted pub-details">{pub.authors} · {pub.details}</p>
+  {pub.doi && <a class="pub-doi" href={`https://doi.org/${pub.doi}`} rel="noopener">Read via DOI <span aria-hidden="true">→</span></a>}
+</article>

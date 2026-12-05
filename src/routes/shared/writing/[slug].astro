@@ -1,0 +1,22 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Subscribe from '../../../components/Subscribe.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing', (p) => !p.data.draft);
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const date = entry.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={entry.data.title} description={entry.data.summary}>
+  <article class="prose">
+    <h1>{entry.data.title}</h1>
+    <p class="meta"><time datetime={entry.data.date.toISOString()}>{date}</time></p>
+    <Content />
+    <Subscribe />
+  </article>
+</Base>

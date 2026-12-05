@@ -1,0 +1,15 @@
+---
+import { site } from '../lib/site';
+---
+{site.newsletter && (
+  <aside class="subscribe" aria-label="Newsletter">
+    <div>
+      <h2>Get new posts and videos by email</h2>
+      <p>{site.newsletter.line}</p>
+    </div>
+    <p class="subscribe-actions">
+      <a class="btn btn-primary" href={site.newsletter.href} target="_blank" rel="noopener">Subscribe</a>
+      <a href="/rss.xml">or RSS</a>
+    </p>
+  </aside>
+)}

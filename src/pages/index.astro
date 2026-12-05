@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import PmHome from '../components/PmHome.astro';
+import ScholarHome from '../components/ScholarHome.astro';
+import EngineerHome from '../components/EngineerHome.astro';
+import { site } from '../lib/site';
+
+const homes = { pm: PmHome, scholar: ScholarHome, engineer: EngineerHome };
+const Home = homes[site.profession as keyof typeof homes];
+if (!Home) throw new Error(`No home layout for profession "${site.profession}" yet`);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  ...(site.honorific && { honorificPrefix: site.honorific }),
+  jobTitle: site.jobTitle,
+  url: site.url,
+  sameAs: site.links.filter((l) => l.href.startsWith('https://')).map((l) => l.href),
+};
+---
+<Base description={site.descriptions.home}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <Home />
+</Base>

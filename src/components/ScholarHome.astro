@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import PubCard from './PubCard.astro';
+import { site, photo, initials, fullName, coverImage } from '../lib/site';
+
+const posts = (await getCollection('teaching', (p) => !p.data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
+const q1Count = site.publications.filter((p) => p.note?.includes('Q1')).length;
+const latestPub = site.publications[0];
+const latestTalk = site.talks[0];
+const [talkMonth, talkYear] = (latestTalk?.date.match(/([A-Za-z]+) (\d{4})$/) ?? []).slice(1);
+const featured = site.publications.filter((p) => p.kind === 'Journal article').slice(0, 3);
+const email = site.links.find((l) => l.href.startsWith('mailto:'));
+const [lede, ...rest] = site.bio;
+---
+<div class="sg">
+  <aside class="sg-tile sg-profile">
+    <div class="sch-avatar">
+      {photo ? (
+        <Image src={photo} alt={`Portrait of ${fullName}`} widths={[240, 480]} sizes="240px" loading="eager" fetchpriority="high" />
+      ) : (
+        <span aria-hidden="true">{initials}</span>
+      )}
+    </div>
+    <h1>{fullName}</h1>
+    <p class="sch-role">{site.roleLine}</p>
+    <ul class="sch-buttons">
+      {site.links.map((l) => <li><a class="sch-btn" href={l.href} rel="me noopener">{l.label}</a></li>)}
+      <li><a class="sch-btn sch-btn-solid" href="/cv/">CV</a></li>
+    </ul>
+  </aside>
+
+  <section class="sg-tile sg-bio" aria-label="About">
+    <p class="sg-label">{site.supportLine}</p>
+    <p class="sg-lede">{lede}</p>
+    {rest.map((para) => <p>{para}</p>)}
+  </section>
+
+  <a class="sg-tile sg-stat" href="/research/"><b>{site.publications.length}</b><span>publications</span></a>
+  <a class="sg-tile sg-stat" href="/research/"><b>{q1Count}</b><span>in Q1 journals</span></a>
+  <a class="sg-tile sg-stat" href="/talks/"><b>{site.talks.length}</b><span>conference talks</span></a>
+  <a class="sg-tile sg-stat" href="/cv/"><b>{site.honours.length}</b><span>honours and fellowships</span></a>
+
+  {coverImage && site.cover && (
+    <figure class="sg-tile sg-banner">
+      <Image src={coverImage} alt={site.cover.alt} widths={[700, 1400]} sizes="(min-width: 1100px) 1000px, 100vw" />
+      <figcaption>{site.cover.caption}</figcaption>
+    </figure>
+  )}
+
+  {site.thesis && (
+    <a class="sg-tile sg-thesis" href="/research/">
+      <span class="sg-label">Doctoral thesis · {site.thesis.institution}, {site.thesis.year}</span>
+      <span class="sg-big">{site.thesis.title}</span>
+      <span class="sg-foot">Supervised by {site.thesis.supervisor} <span aria-hidden="true">→</span></span>
+    </a>
+  )}
+
+  {latestPub && (
+    <a class="sg-tile sg-sand sg-article" href={latestPub.doi ? `https://doi.org/${latestPub.doi}` : '/research/'} rel="noopener">
+      <span class="sg-label">Latest article · {latestPub.year}{latestPub.note?.includes('Q1') && ' · Q1'}</span>
+      <span class="sg-title">{latestPub.title}</span>
+      <span class="sch-muted"><cite>{latestPub.venue}</cite></span>
+    </a>
+  )}
+
+  {latestTalk && (
+    <a class="sg-tile sg-talk" href="/talks/">
+      <span class="sch-date" aria-hidden="true"><b>{talkMonth?.slice(0, 3)}</b>{talkYear}</span>
+      <span class="sg-label">Latest talk · {latestTalk.place}</span>
+      <span class="sg-title">{latestTalk.title}</span>
+      <span class="sg-foot sch-muted">All {site.talks.length} talks <span aria-hidden="true">→</span></span>
+    </a>
+  )}
+
+  {site.news.length > 0 && (
+    <section class="sg-tile sg-ink sg-news" aria-labelledby="latest">
+      <h2 class="sg-label" id="latest">Latest</h2>
+      <ol class="sch-timeline">
+        {site.news.map((n) => <li><time>{n.date}</time><p>{n.text}</p></li>)}
+      </ol>
+    </section>
+  )}
+
+  <section class="sg-tile sg-sage sg-honours" aria-labelledby="honours">
+    <h2 class="sg-label" id="honours">Honours and fellowships</h2>
+    <ul>
+      {site.honours.map((h) => <li><b>{h.title}</b><span class="sch-muted">{h.detail}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="sg-tile sg-classroom" aria-labelledby="classroom">
+    <h2 class="sg-label" id="classroom">From the classroom</h2>
+    {posts.length > 0 ? (
+      <ul class="sch-mosaic">
+        {posts.map((p) => (
+          <li>
+            <a href={`/teaching/${p.id}/`}>
+              {p.data.cover ? (
+                <Image src={p.data.cover} alt={p.data.coverAlt} widths={[480, 960]} sizes="(min-width: 900px) 320px, 90vw" />
+              ) : (
+                <span class="sch-mosaic-plate" aria-hidden="true">{p.data.course}</span>
+              )}
+              <span class="sch-mosaic-cap"><b>{p.data.title}</b>{p.data.semester} · {p.data.course}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="sg-title">Notes, photographs and student presentations from each semester will appear here</p>
+    )}
+    <p class="sch-chip-label">Teaching interests</p>
+    <ul class="sch-chips">{site.teachingInterests.map((t) => <li>{t}</li>)}</ul>
+    <a class="sch-more sg-foot" href="/teaching/">Teaching <span aria-hidden="true">→</span></a>
+  </section>
+
+  <a class="sg-tile sg-accent-outline sg-cv" href="/cv/">
+    <span class="sg-label">Curriculum vitae</span>
+    <span class="sg-title">Appointments, publications, talks and honours, with a PDF to download</span>
+    {email && <span class="sch-muted">{email.href.replace('mailto:', '')}</span>}
+    <span class="sg-foot">Open CV <span aria-hidden="true">→</span></span>
+  </a>
+
+
+  <section class="sg-pubs" aria-labelledby="pubs">
+    <h2 class="sg-label sg-section-label" id="pubs">Selected publications</h2>
+    <div class="pub-grid">
+      {featured.map((pub) => <PubCard pub={pub} />)}
+    </div>
+  </section>
+
+  <section class="sg-tile sg-interests" aria-labelledby="interests">
+    <h2 class="sg-label" id="interests">Research interests</h2>
+    <ul class="sch-chips sch-chips-soft">{site.researchInterests.map((t) => <li>{t}</li>)}</ul>
+  </section>
+
+</div>

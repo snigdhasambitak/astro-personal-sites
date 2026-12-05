@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { site } from '../../../lib/site';
+
+const posts = (await getCollection('teaching', (p) => !p.data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const semesters = [...new Set(posts.map((p) => p.data.semester))];
+---
+<Base title="Teaching" description={site.descriptions.teaching} noindex={posts.length === 0}>
+  <div class="page-wide sch-page">
+    <p class="label">Teaching</p>
+    <h1>From the classroom</h1>
+    <p>What I teach each semester, with moments from class and student presentations</p>
+
+    {posts.length === 0 && <p class="sch-muted">The first semester posts are on their way</p>}
+
+    {semesters.map((semester) => (
+      <section>
+        <h2 class="sch-year">{semester}</h2>
+        <ul class="sch-cards">
+          {posts.filter((p) => p.data.semester === semester).map((p) => (
+            <li>
+              <a class="sch-card" href={`/teaching/${p.id}/`}>
+                {p.data.cover && <Image src={p.data.cover} alt={p.data.coverAlt} widths={[480, 960]} sizes="(min-width: 900px) 300px, 90vw" />}
+                <span class="sch-card-meta">{p.data.course}</span>
+                <span class="sch-card-title">{p.data.title}</span>
+                <span class="sch-muted">{p.data.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <h2>Teaching interests</h2>
+    <p>{site.teachingInterests.join(', ')}</p>
+  </div>
+</Base>

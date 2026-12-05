@@ -1,0 +1,23 @@
+---
+import type { Site } from '../lib/site';
+
+interface Props {
+  prototype: Site['prototypes'][number];
+}
+
+const { prototype } = Astro.props;
+---
+<aside class="proto-box" aria-labelledby="try-prototype">
+  <a class="project-thumb" href={prototype.demo} target="_blank" rel="noopener">
+    <img src={prototype.image} alt={prototype.alt} loading="lazy" decoding="async" />
+  </a>
+  <div>
+    <p class="proto-title" id="try-prototype">Try the concept prototype</p>
+    <p>{prototype.line}</p>
+    <p class="proto-disclaimer">This is a rebuild from scratch with invented data, not the original product</p>
+    <p class="proto-links">
+      <a href={prototype.demo} target="_blank" rel="noopener">Open the demo</a>
+      <a href={prototype.github} target="_blank" rel="noopener">See the code and decisions on GitHub</a>
+    </p>
+  </div>
+</aside>

@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { preset, site } from '../../../lib/site';
+
+const items = (await getCollection('work', (w) => !w.data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title={preset.workLabel} description={site.descriptions.work ?? preset.workIntro}>
+  <div class="page-wide">
+    <h1>{preset.workLabel}</h1>
+    <p>{preset.workIntro}</p>
+    <ul class="cards bento-cards">
+      {items.map((w) => (
+        <li>
+          <a class="tile" href={`/work/${w.id}/`}>
+            <p class="label">{w.data.domain} · {w.data.period}</p>
+            <h2>{w.data.title}</h2>
+            <p>{w.data.summary}</p>
+            <p class="more">Read the case study <span aria-hidden="true">→</span></p>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+  </div>
+</Base>

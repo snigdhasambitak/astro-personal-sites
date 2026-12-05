@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+
+const email = site.links.find((l) => l.href.startsWith('mailto:'));
+---
+<Base title="Privacy" description={site.descriptions.privacy}>
+  <article class="prose">
+    <h1>Privacy</h1>
+    <p>This site sets no cookies, runs no tracking scripts and has no contact form. It stores nothing about you</p>
+    {site.prototypes.length > 0 && (
+      <p>Prototype screenshots on the Work pages load from GitHub (raw.githubusercontent.com), so your browser asks GitHub for those images</p>
+    )}
+    {site.profession === 'scholar' && (
+      <>
+        <p>Videos are hosted on YouTube and load from youtube-nocookie.com only when you click play. Until then, no request goes to YouTube</p>
+        <p>Photographs and videos from class show students only with their agreement, and students are not named unless they asked to be.
+          If you appear in one and want it removed, {email ? <a href={email.href}>email me</a> : 'contact me'} and I will take it down</p>
+      </>
+    )}
+  </article>
+</Base>

@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PrototypeBox from '../../../components/PrototypeBox.astro';
+import { site } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const items = (await getCollection('work', (w) => !w.data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return items.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: items[(i + 1) % items.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const linkedin = site.links.find((l) => l.label === 'LinkedIn');
+const prototype = site.prototypes.find((p) => p.work === entry.id);
+---
+<Base title={entry.data.title} description={entry.data.summary}>
+  <article class="prose">
+    <a class="back" href="/work/">← All work</a>
+    <h1>{entry.data.title}</h1>
+    <p class="summary">{entry.data.summary}</p>
+    <ul class="meta-chips">
+      <li>{entry.data.domain}</li>
+      <li>{entry.data.role}</li>
+      <li>{entry.data.period}</li>
+    </ul>
+    {entry.data.confidential && (
+      <p class="note">This is client work, so the client and product names are left out</p>
+    )}
+    {prototype && <PrototypeBox prototype={prototype} />}
+    <Content />
+  </article>
+  <nav class="next-row" aria-label="More">
+    {next.id !== entry.id && (
+      <a class="tile" href={`/work/${next.id}/`}>
+        <p class="label">Next case study</p>
+        <h2>{next.data.title}</h2>
+        <p class="more">Read it <span aria-hidden="true">→</span></p>
+      </a>
+    )}
+    {linkedin && (
+      <a class="tile tile-accent" href={linkedin.href} rel="me noopener">
+        <p class="label">Want to talk about this?</p>
+        <p class="cta-big">Get in touch on LinkedIn <span aria-hidden="true">→</span></p>
+      </a>
+    )}
+  </nav>
+</Base>

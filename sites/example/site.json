@@ -1,0 +1,62 @@
+{
+  "url": "https://www.example.com",
+  "profession": "engineer",
+  "name": "Alex Example",
+  "jobTitle": "Platform Engineer",
+  "roleLine": "I build internal platforms that let product teams ship safely and often",
+  "supportLine": "Kubernetes, delivery pipelines and observability for teams that would rather write features than YAML.",
+  "location": "Exampleton",
+  "links": [
+    { "label": "Email", "href": "mailto:alex@example.com" },
+    { "label": "GitHub", "href": "https://github.com/example", "newTab": true }
+  ],
+  "education": ["BSc Computer Science, Example University"],
+  "indexable": false,
+  "descriptions": {
+    "home": "Alex Example is a platform engineer who builds internal platforms for product teams.",
+    "about": "Experience, skills and education of Alex Example.",
+    "projects": "Open source tools and side projects.",
+    "talks": "Talks and videos.",
+    "writing": "Notes on platform engineering.",
+    "privacy": "What this site stores about you, which is nothing."
+  },
+  "bio": [
+    "I have spent the last eight years making deploys boring. Right now I run the platform team at Example Corp, where around forty product teams ship to a shared Kubernetes platform.",
+    "This is an example site. Every name, number and link on it is invented."
+  ],
+  "featured": [
+    { "kind": "Case study", "title": "One pipeline for forty teams", "line": "How we replaced a dozen hand-built pipelines with one paved road.", "href": "/work/one-pipeline/" },
+    { "kind": "Blog", "title": "Notes on boring deploys", "line": "Small habits that make releases a non-event.", "href": "/blog/boring-deploys/" }
+  ],
+  "experience": [
+    {
+      "org": "Example Corp",
+      "title": "Lead Platform Engineer",
+      "period": "2022 to now",
+      "line": "Run the internal developer platform used by around forty product teams.",
+      "bullets": [
+        "Built a shared delivery pipeline that replaced a dozen team-specific ones.",
+        "Moved service dashboards and alerts into one observability stack."
+      ]
+    },
+    {
+      "org": "Sample Systems",
+      "title": "Site Reliability Engineer",
+      "period": "2018 to 2022",
+      "bullets": ["Ran the Kubernetes clusters behind the main customer product.", "Wrote the on-call handbook and the incident review template."]
+    }
+  ],
+  "skills": [
+    { "group": "Platforms", "items": ["Kubernetes", "Terraform", "Helm"] },
+    { "group": "Delivery", "items": ["GitHub Actions", "Argo CD"] },
+    { "group": "Observability", "items": ["Prometheus", "Grafana", "OpenTelemetry"] }
+  ],
+  "certifications": ["Certified Kubernetes Administrator"],
+  "openSource": [
+    { "name": "paved-road", "line": "A starter kit for a shared delivery pipeline.", "href": "https://github.com/example/paved-road" },
+    { "name": "alert-lint", "line": "Checks alert rules for missing labels and runbooks.", "href": "https://github.com/example/alert-lint" }
+  ],
+  "talks": [
+    { "title": "Making deploys boring", "event": "Example Conf", "place": "Exampleton", "date": "March 2026", "year": "2026" }
+  ]
+}

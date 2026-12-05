@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { contributions } from '../../lib/projects';
+
+const prs = await contributions();
+const repos = [...new Set(prs.map((c) => c.repo))];
+const month = (d: Date) => d.toLocaleDateString('en-GB', { year: 'numeric', month: 'short' });
+---
+<Base title="Open source" description={site.descriptions.openSource}>
+  <article class="prose">
+    <h1>Open source contributions</h1>
+    <p>{prs.filter((c) => c.status === 'merged').length} merged and {prs.filter((c) => c.status === 'open').length} in review, across {repos.length} projects. Pulled from GitHub at build time.</p>
+    {repos.map((repo) => (
+      <section>
+        <h2><a href={`https://github.com/${repo}`} target="_blank" rel="noopener">{repo}</a></h2>
+        <ul class="eng-posts">
+          {prs.filter((c) => c.repo === repo).map((c) => (
+            <li>
+              <a href={c.href} target="_blank" rel="noopener">{c.title}</a>
+              <span class="eng-tag">{c.status === 'open' ? 'In review' : `Merged ${month(c.date)}`}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</Base>

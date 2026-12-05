@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { projects, contributions } from '../../lib/projects';
+
+const list = await projects();
+const prs = await contributions();
+---
+<Base title="Projects" description={site.descriptions.projects}>
+  <div class="page-wide projects">
+    <h1>Projects</h1>
+    <p>{site.descriptions.projects}</p>
+    <ul class="project-rows project-rows-text">
+      {list.map((o) => (
+        <li>
+          <div>
+            <h3><a href={o.href} target="_blank" rel="noopener">{o.name}</a></h3>
+            <p>{o.line}</p>
+            {(o.language || o.stars > 0) && <p class="meta">{[o.language, o.stars > 0 && `${o.stars} stars`].filter(Boolean).join(' · ')}</p>}
+            {o.example && <p class="proto-links"><a href={o.example}>Write-up</a></p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+    {prs.length > 0 && <p><a href="/open-source/">{prs.length} open source contributions <span aria-hidden="true">→</span></a></p>}
+  </div>
+</Base>

@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntry } from 'astro:content';
+import { site, photo, initials } from '../lib/site';
+
+const posts = (await getCollection('writing', (p) => !p.data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const now = await getEntry('pages', 'now');
+const nowItems = (now?.body ?? '')
+  .split('\n')
+  .filter((line) => line.startsWith('- '))
+  .slice(0, 2)
+  .map((line) => line.slice(2));
+const linkedin = site.links.find((l) => l.label === 'LinkedIn');
+const github = site.links.find((l) => l.label === 'GitHub');
+const tints = ['tile-dark', 'tile-blue', 'tile-sand', ''];
+
+const work = await getCollection('work');
+const domainOf = (href?: string) => work.find((w) => href === `/work/${w.id}/`)?.data.domain;
+---
+<div class="bento">
+  <section class="tile tile-hero">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>{site.jobTitle} · {site.location}</p>
+    <h1>{site.roleLine}</h1>
+    <p class="lede">{site.supportLine}</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="/work/">Read a case study</a>
+      {linkedin && <a class="btn" href={linkedin.href} rel="me noopener">Connect on LinkedIn</a>}
+      {github && <a class="btn" href={github.href} target="_blank" rel="me noopener">GitHub</a>}
+    </div>
+    {site.prototypes.length > 0 && <a class="hero-more" href="/projects/">Want to click around? Try the prototypes <span aria-hidden="true">→</span></a>}
+  </section>
+
+  <section class="tile tile-photo" aria-label={site.name}>
+    {photo ? (
+      <Image src={photo} alt={`Portrait of ${site.name}`} widths={[600, 1000, 1376]} sizes="(min-width: 1100px) 900px, 560px" quality={90} loading="eager" fetchpriority="high" />
+    ) : (
+      <div class="monogram" aria-hidden="true">{initials}</div>
+    )}
+    <p class="photo-name">{site.name}</p>
+  </section>
+
+  {site.shipped.map((item, i) => (
+    <a class={`tile tile-shipped ${tints[i % tints.length]}`} href={item.href}>
+      <p class="label">Shipped{domainOf(item.href) && ` · ${domainOf(item.href)}`}</p>
+      <h2>{item.name}</h2>
+      <p>{item.line}</p>
+    </a>
+  ))}
+
+  <section class="tile tile-process" aria-labelledby="how">
+    <p class="label" id="how">How I work · prototype first</p>
+    <ol class="steps">
+      {site.process.map((step) => <li><span>{step}</span></li>)}
+    </ol>
+    <p>{site.howIWork}</p>
+  </section>
+
+  <section class="tile tile-creds" aria-labelledby="creds">
+    <p class="label" id="creds">Credentials</p>
+    <ul class="chips">
+      {site.certifications.map((c) => <li>{c}</li>)}
+      {site.languages.map((l) => <li class="chip-soft">{l}</li>)}
+    </ul>
+  </section>
+
+  <a class="tile tile-now" href="/now/">
+    <p class="label"><span class="dot" aria-hidden="true"></span>Now</p>
+    <ul class="links">
+      {nowItems.map((item) => <li>{item}</li>)}
+    </ul>
+  </a>
+
+  {posts.length > 0 && (
+    <section class="tile tile-writing" aria-labelledby="writing">
+      <p class="label" id="writing">Writing</p>
+      <ul class="links">
+        {posts.map((p) => <li><a href={`/writing/${p.id}/`}>{p.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
+
+  {linkedin && (
+    <a class="tile tile-accent tile-cta" href={linkedin.href} rel="me noopener">
+      <p class="label">Say hello</p>
+      <p class="cta-big">Get in touch on LinkedIn <span aria-hidden="true">→</span></p>
+    </a>
+  )}
+</div>

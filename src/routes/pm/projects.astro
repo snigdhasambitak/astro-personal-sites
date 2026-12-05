@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+
+const caseStudy = (work: string) => `/work/${work}/`;
+---
+<Base title="Projects" description={site.descriptions.projects}>
+  <div class="page-wide projects">
+    <h1>Projects</h1>
+    <p>Things I build in the open, next to the product work</p>
+
+    {site.prototypes.length > 0 && (
+      <section aria-labelledby="prototypes">
+        <h2 class="label" id="prototypes">Prototypes you can click</h2>
+        <p class="proto-disclaimer">Concept prototypes of products I led, rebuilt from scratch with invented data. None of them is the original product</p>
+        <ul class="project-rows">
+          {site.prototypes.map((p) => (
+            <li>
+              <a class="project-thumb" href={p.demo} target="_blank" rel="noopener">
+                <img src={p.image} alt={p.alt} loading="lazy" decoding="async" />
+              </a>
+              <div>
+                <h3><a href={p.demo} target="_blank" rel="noopener">{p.title}</a></h3>
+                <p>{p.line}</p>
+                <p class="proto-links">
+                  <a href={p.github} target="_blank" rel="noopener">Code</a>
+                  <a href={caseStudy(p.work)}>Case study</a>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {site.openSource.length > 0 && (
+      <section aria-labelledby="open-source">
+        <h2 class="label" id="open-source">Open source</h2>
+        <ul class="project-rows project-rows-text">
+          {site.openSource.map((o) => (
+            <li>
+              <div>
+                <h3><a href={o.href} target="_blank" rel="noopener">{o.name}</a></h3>
+                <p>{o.line}</p>
+                {o.example && <p class="proto-links"><a href={o.example} target="_blank" rel="noopener">Live example</a></p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>

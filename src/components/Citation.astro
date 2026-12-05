@@ -1,0 +1,14 @@
+---
+import type { Site } from '../lib/site';
+
+interface Props {
+  pub: Site['publications'][number];
+}
+
+const { pub } = Astro.props;
+---
+<p class="cite">
+  {pub.authors}. “{pub.title}.” <cite>{pub.venue}</cite>, {pub.details}, {pub.year}.
+  {pub.doi && <a href={`https://doi.org/${pub.doi}`} rel="noopener">doi.org/{pub.doi}</a>}
+  {pub.note && <span class="cite-note">{pub.note}</span>}
+</p>

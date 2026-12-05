@@ -1,0 +1,25 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { site } from '../../../lib/site';
+
+const years = [...new Set(site.talks.map((t) => t.year))];
+---
+<Base title="Talks" description={site.descriptions.talks}>
+  <article class="prose sch-page">
+    <p class="label">Talks</p>
+    <h1>Conference presentations</h1>
+    {years.map((year) => (
+      <section>
+        <h2 class="sch-year">{year}</h2>
+        <ul class="sch-list">
+          {site.talks.filter((t) => t.year === year).map((t) => (
+            <li>
+              <span class="sch-item-title">“{t.title}”</span>
+              <span class="sch-muted">{t.event}. {t.place}, {t.date}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</Base>

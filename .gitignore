@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env*
+*.pem
+*.key
+.DS_Store
+/drafts-private/
+denylist.local.txt
+public/admin/cms/
