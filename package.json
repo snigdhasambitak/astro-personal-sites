@@ -20,6 +20,6 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/newsreader": "5.3.0",
     "@sveltia/cms": "5.0.2",
-    "astro": "7.4.13"
+    "astro": "7.4.14"
   }
 }
